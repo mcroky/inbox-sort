@@ -9,7 +9,7 @@
   <title>받은 파일 정리기 | Roky Studio</title>
   <link rel="icon" type="image/png" href="./icon.png">
   <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./app.mjs?v=0.1.1"></script>
 </head>
 <body>
   <a class="skip" href="#workspace" data-t="skip">파일 정리로 건너뛰기</a>
@@ -36,8 +36,10 @@
         <header class="panel-heading">
           <div><h2 id="files-title" data-t="inbox">받은 파일</h2><p id="source-name"></p></div>
           <div class="actions">
-            <button id="open-folder" class="primary" data-t="openFolder">폴더 연결</button>
+            <button id="open-downloads" class="primary" data-t="openDownloads">다운로드 폴더 열기</button>
+            <button id="open-folder" data-t="openFolder">폴더 연결</button>
             <button id="open-files" data-t="openFiles">파일 선택</button>
+            <input id="input-downloads" type="file" webkitdirectory hidden>
             <input id="input-files" type="file" multiple hidden>
           </div>
         </header>
@@ -90,7 +92,7 @@
     </div>
   </main>
   <footer class="shell footer">
-    <span>Roky Studio · Web v0.1.0</span>
+    <span>Roky Studio · Web v0.1.1</span>
     <div class="actions">
       <button id="updates" class="quiet" data-t="updates">업데이트</button>
       <a href="https://mcroky.github.io/roky-studio/#feedback" data-t="feedback">의견 보내기</a>

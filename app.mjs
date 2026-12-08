@@ -1,5 +1,5 @@
 import { scan, imported, send, archive, undo } from './files.mjs';
-import { locales, message } from './words.mjs';
+import { locales, message } from './words.mjs?v=0.1.1';
 
 const $ = id => document.getElementById(id);
 const supported = typeof window.showDirectoryPicker === 'function';
@@ -10,6 +10,7 @@ try {
 } catch { /* private mode */ }
 
 let source = null;
+let importedFolder = '';
 let connected = false;
 let items = [];
 let visible = [];
@@ -28,6 +29,7 @@ function controls() {
   $('select-all').indeterminate = count > 0 && count < visible.length;
   $('select-all').disabled = busy || !visible.length;
   $('open-folder').disabled = !supported || busy;
+  $('open-downloads').disabled = busy;
   $('open-files').disabled = busy;
   $('refresh').disabled = !source || busy;
   $('kind').disabled = $('search').disabled = busy;
@@ -115,7 +117,7 @@ function renderRows() {
 }
 
 function render() {
-  $('source-name').textContent = source?.name ?? t(connected ? 'imported' : 'sourceNone');
+  $('source-name').textContent = source?.name ?? (importedFolder ? t('folderReadOnly', importedFolder) : t(connected ? 'imported' : 'sourceNone'));
   $('mode').textContent = t(connected && !source ? 'copyMode' : 'moveMode');
   renderFavorites();
   renderRows();
@@ -171,23 +173,39 @@ $('open-folder').onclick = () => action(async () => {
   if (!folder) return;
   const files = await scan(folder);
   source = folder;
+  importedFolder = '';
   connected = true;
   items = files;
   pickNewest();
   status = ['ready'];
 });
 
-$('open-files').onclick = () => $('input-files').click();
-$('input-files').onchange = event => {
-  if (!event.target.files.length || busy) return;
+function loadImports(files, folder = '') {
   source = null;
+  importedFolder = folder;
   connected = true;
-  items = imported(event.target.files);
-  event.target.value = '';
+  items = imported(files);
   pickNewest();
   errors = [];
   status = ['ready'];
   render();
+}
+
+$('open-downloads').onclick = () => $('input-downloads').click();
+$('input-downloads').onchange = event => {
+  if (busy) return;
+  const files = Array.from(event.target.files);
+  const folder = files[0]?.webkitRelativePath.split('/')[0] ?? '';
+  event.target.value = '';
+  if (!folder) return;
+  const directFiles = files.filter(file => file.webkitRelativePath === folder + '/' + file.name);
+  loadImports(directFiles, folder);
+};
+$('open-files').onclick = () => $('input-files').click();
+$('input-files').onchange = event => {
+  if (!event.target.files.length || busy) return;
+  loadImports(event.target.files);
+  event.target.value = '';
 };
 
 $('add-favorite').onclick = () => action(async () => {
